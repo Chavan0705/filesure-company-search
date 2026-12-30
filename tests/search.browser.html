@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FileSure | Step 9 browser tests</title>
+  <style>
+    body { margin: 2rem auto; padding: 0 1rem; max-width: 72rem; color: #102f54; font: 16px/1.5 system-ui; }
+    h1 { font-size: 1.4rem; }
+    iframe { display: block; width: 100%; height: 28rem; border: 1px solid #d8e0ea; }
+    output { display: block; white-space: pre-wrap; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>FileSure · Fuzzy search, ranking and filter tests</h1>
+  <output id="report"></output>
+  <iframe title="FileSure application"></iframe>
+  <p><a href="../index.html">Open the application</a></p>
+  <script type="module">
+    // This page tests the real app in a separate frame. No production test hooks.
+    const frame = document.querySelector("iframe");
+    const report = document.querySelector("#report");
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    function check(ok, message) {
+      if (!ok) throw new Error(message);
+      report.textContent += "PASS   " + message + "\n";
+    }
+
+    async function testSearch() {
+      const page = frame.contentWindow;
+      const doc = frame.contentDocument;
+      const byId = id => doc.getElementById(id);
+      const input = byId("company-search");
+      const submit = byId("submit-search");
+      const state = byId("state-filter");
+      const status = byId("status-filter");
+      const empty = byId("empty-state");
+      const clearFilters = byId("clear-filters");
+      const count = byId("result-count");
+      const total = () => Number(count.textContent.match(/(?:of |^)([0-9]+) compan/)?.[1]);
+      const requests = () => page.performance.getEntriesByType("resource")
+        .filter(resource => new URL(resource.name).pathname.endsWith("/data/companies.csv")).length;
+      function type(text) {
+        input.value = text;
+        input.dispatchEvent(new page.Event("input", { bubbles: true }));
+      }
+      function choose(field, value) {
+        field.value = value;
+        field.dispatchEvent(new page.Event("change", { bubbles: true }));
+      }
+
+      for (let i = 0; i < 200 && submit.disabled; i++) await wait(50);
+      check(!submit.disabled && !input.disabled && total() === 600 && requests() === 1,
+        "600 companies, controls enabled, one CSV request");
+
+      let updates = 0;
+      const observer = new MutationObserver(records => { updates += records.length; });
+      observer.observe(count, { childList: true });
+      for (const term of ["M", "Man", "Manthan", "Manthan Logistics"]) {
+        type(term);
+        await wait(25);
+      }
+      check(total() === 600 && updates === 0, "Rapid typing does not update the count immediately");
+      await wait(320);
+      check(total() === 7 && updates === 1, "One debounced update for the final query");
+
+      choose(state, "Telangana");
+      choose(status, "Active");
+      check(total() === 2 && !clearFilters.hidden, "Both filters apply immediately");
+      byId("clear-search").click();
+      check(total() === 24 && !input.value && state.value === "Telangana" && status.value === "Active",
+        "Clear search keeps both filters");
+      type("Manthan Logistics Pvt. Ltd.");
+      submit.click();
+      check(total() === 2 && doc === frame.contentDocument, "Search button applies pending input immediately");
+      choose(state, "Delhi");
+      check(total() === 0 && !empty.hidden && !clearFilters.hidden && byId("empty-message").textContent.includes("6 companies"),
+        "Restrictive filters show the empty state and explain the six excluded matches");
+      clearFilters.click();
+      check(total() === 6 && !state.value && !status.value && input.value === "Manthan Logistics Pvt. Ltd." && empty.hidden,
+        "Clear filters keeps the query and hides the empty state");
+
+      type("XYZABC123");
+      byId("search-form").requestSubmit();
+      check(!empty.hidden && total() === 0 && clearFilters.hidden && byId("empty-message").textContent.includes("spelling"),
+        "No matches show spelling guidance");
+      empty.querySelector('button[type="reset"]').click();
+      check(total() === 600 && !input.value && empty.hidden, "Empty-state reset restores the full dataset");
+
+      choose(state, "Telangana");
+      type("Never run this pending query");
+      byId("reset-all").click();
+      await wait(0);
+      const afterReset = updates;
+      await wait(330);
+      check(updates === afterReset && total() === 600 && !input.value && !state.value && !status.value,
+        "Reset all cancels pending work");
+      observer.disconnect();
+
+      type("Everline Foods");
+      submit.click();
+      check(count.textContent === "Showing 1–1 of 1 company", "Former-name search produces a singular count");
+      type("TG1997PTC");
+      submit.click();
+      check(total() === 3, "Partial company number yields three matches");
+      // Import the already loaded module in the frame's own JS environment.
+      // This test-only script reads live exports, without starting a second app.
+      const bridge = doc.createElement("script");
+      bridge.type = "module";
+      bridge.textContent = 'import * as app from "./js/app.js"; window.searchTestApp = app;';
+      doc.head.append(bridge);
+      for (let i = 0; i < 100 && !page.searchTestApp; i++) await wait(20);
+      const app = page.searchTestApp;
+      function search(text) {
+        type(text);
+        submit.click();
+      }
+      search("Manthan Logistics Pvt. Ltd.");
+      check(total() === 6 && app.matchDetails.map(m => m.rank).join() === "2,2,2,2,2,7" &&
+        app.matchingCompanies[5].name === "Manthan Logistics India Private Limited",
+        "Five exact names precede the India variant");
+      search("Harbourly Electricals Private Limited");
+      check(total() === 4 && app.matchDetails.map(m => m.rank).join() === "2,3,3,7" &&
+        app.matchingCompanies[0].company_number === "U78609RJ2019PTC145210",
+        "Exact current name outranks two exact former names");
+      search("Manthn Logistcs");
+      check(total() === 7 && app.matchDetails.every((hit, i) =>
+        hit.companyNumber === app.matchingCompanies[i].company_number &&
+        hit.type === "fuzzyCurrent" && hit.editDistance === 2),
+        "Two spelling errors yield seven companies with aligned match details");
+      choose(state, "Telangana");
+      choose(status, "Active");
+      check(total() === 2 && app.totalBeforeFilters === 7, "Fuzzy search respects both filters and retains the unfiltered count");
+      choose(state, "Delhi");
+      check(total() === 0 && !empty.hidden && byId("empty-message").textContent.includes("7 companies"),
+        "Filtered-out fuzzy matches get specific guidance");
+      clearFilters.click();
+      check(total() === 7 && input.value === "Manthn Logistcs", "Clear filters preserves the typo query");
+      search("Everlien Foods");
+      check(total() === 1 && app.matchDetails[0].type === "fuzzyFormer" &&
+        app.matchingCompanies[0].company_number === "U91543WB1991PTC100411",
+        "A transposition finds a former name");
+      search("Bluepaek");
+      check(total() === 25 && app.matchDetails.every(m => m.editDistance === 1),
+        "Adjacent transposition costs one edit");
+      search("Privte");
+      check(total() === 0 && !empty.hidden, "A typo in a common suffix alone does not flood the results");
+      search("U16488TG1997PTC100686");
+      check(total() === 0 && !empty.hidden, "A one-digit error does not find a similar identifier");
+      search("100685");
+      check(total() === 1 && app.matchDetails[0].type === "partialNumber", "A literal identifier fragment still matches");
+      byId("reset-all").click();
+      await wait(320);
+      check(total() === 600 && app.matchingCompanies.every((row, i) => row === app.companies[i]),
+        "Final reset restores all records in CSV order");
+      check(requests() === 1 && doc === frame.contentDocument, "One CSV request overall and no page reload");
+    }
+    frame.addEventListener("load", () => {
+      testSearch().catch(error => { report.textContent += "FAIL   " + error.message; });
+    }, { once: true });
+    frame.src = "../index.html";
+  </script>
+</body>
+</html>

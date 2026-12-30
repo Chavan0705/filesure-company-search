@@ -1,0 +1,327 @@
+/* FileSure | Loaded after style.css. Desktop keeps the original table.
+   All hidden attributes still take precedence via the base stylesheet. */
+
+/* Phones and tablets share a full-width search field and company cards. */
+@media (width < 1024px) {
+  :root {
+    --gutter: var(--space-6);
+    --touch-size: 2.75rem;
+    --card-padding: var(--space-4);
+  }
+
+  .site-header {
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    padding-block: var(--space-2);
+  }
+
+  .brand, button, #clear-search, #reset-all, .copy-number {
+    min-height: var(--touch-size);
+  }
+
+  #main-content {
+    margin-block: var(--space-6) var(--space-8);
+    overflow-wrap: anywhere;
+  }
+
+  h1 { font-size: 1.5rem; }
+
+  #search-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding-bottom: var(--space-6);
+  }
+
+  .search-field {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search-input-group {
+    min-width: 0;
+    gap: var(--space-2);
+    padding-inline: var(--space-3) var(--space-1);
+  }
+
+  #clear-search {
+    flex-shrink: 0;
+    outline-offset: -4px;
+  }
+
+  .filters select {
+    font-size: 1rem;
+    max-width: 100%;
+  }
+
+  #results {
+    margin-top: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  #results > *, .mobile-results > *, .company-identity > *,
+  .company-card dl > *, #result-count {
+    min-width: 0;
+  }
+
+  .desktop-results { display: none; }
+
+  .mobile-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .company-card {
+    display: flex;
+    padding: var(--card-padding);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  .company-card:focus-within { border-color: var(--focus); }
+
+  /* Let details align across a tablet row even when one former name wraps. */
+  .company-card article {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .company-name {
+    font-size: 1rem;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  .company-identity {
+    gap: var(--space-1);
+    justify-content: space-between;
+    margin-block: var(--space-1);
+  }
+
+  .company-number, .former-name, .company-name, .paid-up-capital {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .copy-number {
+    flex: none;
+    max-width: 100%;
+    font-size: 0.8125rem;
+    border-color: var(--line);
+    padding-inline: var(--space-3);
+  }
+
+  .former-name {
+    margin: var(--space-1) 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .company-card dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  /* Preserve the semantic dt/dd order. Present each pair as label over value. */
+  .company-card dl::before {
+    content: "";
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    margin-bottom: var(--space-2);
+  }
+
+  .company-card dt {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    align-self: end;
+  }
+
+  .company-card dd {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .company-card dt:nth-of-type(-n + 2) { grid-row: 2; }
+  .company-card dd:nth-of-type(-n + 2) { grid-row: 3; }
+  .company-card dt:nth-of-type(n + 3) {
+    grid-row: 4;
+    padding-top: var(--space-2);
+  }
+  .company-card dd:nth-of-type(n + 3) { grid-row: 5; }
+
+  .company-card .paid-up-capital {
+    color: var(--navy);
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .status-badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #page-numbers {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  #page-numbers button { min-width: var(--touch-size); }
+  #pagination button { padding-inline: var(--space-3); }
+  #copy-feedback:empty { margin-top: calc(-1 * var(--space-3)); }
+}
+
+/* Phones: one column for results, a single row for the page controls. */
+@media (width < 768px) {
+  :root { --gutter: var(--space-4); }
+
+  .site-header { min-height: 3.75rem; }
+  .brand { font-size: 1.3125rem; }
+  .brand::before { width: 1.75rem; height: 1.75rem; }
+  .sample-label {
+    font-size: 0.75rem;
+    padding-inline: var(--space-2);
+  }
+
+  #main-content { margin-top: var(--space-5); }
+
+  #search-form, #results, .mobile-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #search-form {
+    gap: var(--space-3);
+    padding-bottom: var(--space-5);
+  }
+
+  #submit-search { width: 100%; }
+
+  .filters {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    column-gap: var(--space-2);
+  }
+
+  /* Reserve a predictable amount of space for the dropdown arrow. */
+  .filters select {
+    appearance: none;
+    padding-inline: var(--space-2) 1.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352647a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--space-2) center;
+    background-size: 1rem;
+  }
+
+  /* Keep the section heading available to assistive technology. */
+  #results-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  #results { margin-top: var(--space-2); }
+  .results-toolbar { gap: var(--space-2); }
+  #reset-all { flex-shrink: 0; }
+  .mobile-results { gap: var(--space-3); }
+
+  #pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  #page-numbers { display: none; }
+  #page-summary {
+    order: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 0.8125rem;
+  }
+
+  #pagination button { padding-inline: var(--space-2); }
+
+  #loading-state, #empty-state, #error-state, noscript {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  #error-state {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  #empty-state button {
+    width: 100%;
+    margin: var(--space-3) 0 0;
+  }
+}
+
+/* Compact phones: prioritise the company number and the longest status. */
+@media (width < 390px) {
+  :root {
+    --gutter: var(--space-3);
+    --card-padding: var(--space-3);
+  }
+
+  .company-card dl {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: var(--space-2);
+  }
+
+  .company-card dt, .sample-label { font-size: 0.75rem; }
+  .company-card dd { font-size: 0.875rem; }
+  .company-number { font-size: 0.8125rem; }
+  .copy-number { padding-inline: var(--space-2); }
+  #result-count { font-size: 0.8125rem; }
+}
+
+@media (width < 380px) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .filters label, .filters select { grid-row: auto; }
+  .filters label[for="status-filter"] { margin-top: var(--space-1); }
+  .site-header { gap: var(--space-1); }
+  .sample-label { max-width: 50%; text-align: center; }
+  .copy-number { font-size: 0.75rem; }
+  .company-card .status-badge { gap: var(--space-1); }
+}
+
+@media (forced-colors: active) and (width < 768px) {
+  .filters select {
+    appearance: auto;
+    background-image: none;
+    padding-inline: var(--space-1);
+  }
+  .status-badge { border: 1px solid currentColor; }
+}
+
+@media (width < 1024px) {
+  .result-actions { gap: var(--space-1); }
+  .result-actions button { padding-inline: var(--space-2); }
+  #page-numbers button { padding-inline: var(--space-2); }
+}
+@media (width < 768px) {
+  .results-toolbar { row-gap: var(--space-1); }
+  .result-actions { margin-left: 0; }
+  #result-count { flex: 1 0 auto; }
+  .result-actions #clear-filters, .result-actions #reset-all { padding-inline: var(--space-1); }
+}
+@media (width < 390px) {
+  .result-actions { width: 100%; }
+  #download-csv { margin-left: auto; }
+  .result-actions button { font-size: 0.75rem; }
+}

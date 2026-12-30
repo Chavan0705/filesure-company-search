@@ -1,0 +1,3 @@
+# Keep FileSure conversation exports in ai-chats/ trackable.
+.DS_Store
+Thumbs.db

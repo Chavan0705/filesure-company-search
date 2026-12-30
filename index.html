@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company search | FileSure</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to company search</a>
+
+  <header class="site-header">
+    <a class="brand" href="./">FileSure</a>
+    <span class="sample-label">Sample data</span>
+  </header>
+
+  <main id="main-content" data-csv-url="./data/companies.csv">
+    <h1>Company search</h1>
+
+    <form id="search-form" role="search" aria-label="Find companies">
+      <div class="search-field">
+        <label for="company-search">Company name, former name or company number</label>
+        <div class="search-input-group">
+          <input type="search" id="company-search" name="q"
+                 placeholder="Search companies" autocomplete="off" spellcheck="false">
+          <button type="button" id="clear-search" aria-label="Clear search" disabled>Clear</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <label for="state-filter">State</label>
+        <select id="state-filter" name="state" disabled>
+          <option value="">All states</option>
+        </select>
+
+        <label for="status-filter">Status</label>
+        <select id="status-filter" name="status" disabled>
+          <option value="">All statuses</option>
+        </select>
+      </div>
+
+      <!-- Enable after the CSV loads. Enter submits this form. -->
+      <button type="submit" id="submit-search" disabled>Search</button>
+    </form>
+
+    <section id="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Search results</h2>
+      <div class="results-toolbar">
+        <output id="result-count" tabindex="-1" aria-live="polite"></output>
+        <div class="result-actions">
+          <button type="reset" form="search-form" id="reset-all">Reset all</button>
+          <button type="button" id="download-csv" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+            </svg>
+            Download CSV
+          </button>
+        </div>
+      </div>
+
+      <p id="loading-state" role="status" hidden>Loading companies…</p>
+
+      <div id="error-state" role="alert" hidden>
+        <p>Could not load company records. Check your connection and try again.</p>
+        <button type="button" id="retry-load">Retry</button>
+      </div>
+
+      <section id="empty-state" aria-labelledby="empty-heading" hidden>
+        <h3 id="empty-heading">No matching companies</h3>
+        <p id="empty-message">Check the spelling, try a shorter name or use a company number.</p>
+        <button type="button" id="clear-filters" hidden>Clear filters</button>
+        <button type="reset" form="search-form">Reset search and filters</button>
+      </section>
+
+      <div id="results-content" hidden>
+        <table class="desktop-results" aria-labelledby="results-heading">
+          <thead>
+            <tr>
+              <th scope="col">Company and number</th>
+              <th scope="col">State</th>
+              <th scope="col">Status</th>
+              <th scope="col">Incorporated</th>
+              <th scope="col">Paid-up capital (INR)</th>
+            </tr>
+          </thead>
+          <tbody id="company-rows"></tbody>
+        </table>
+
+        <ul id="company-cards" class="mobile-results" aria-label="Companies"></ul>
+      </div>
+
+      <nav id="pagination" aria-label="Results pages" hidden>
+        <button type="button" id="previous-page" disabled>Previous</button>
+        <span id="page-numbers"></span>
+        <span id="page-summary"></span>
+        <button type="button" id="next-page" disabled>Next</button>
+      </nav>
+
+      <p id="copy-feedback" role="status" aria-atomic="true"></p>
+    </section>
+    <noscript>Enable JavaScript to load and search company records.</noscript>
+  </main>
+
+  <!-- Clone these templates for each company on the current page. -->
+  <template id="company-row-template">
+    <tr>
+      <th scope="row">
+        <span class="company-name"></span>
+        <div class="company-identity">
+          <span class="company-number"></span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state"></td>
+      <td><span class="status-badge"></span></td>
+      <td><time class="incorporated"></time></td>
+      <td class="paid-up-capital"></td>
+    </tr>
+  </template>
+
+  <template id="company-card-template">
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"></h3>
+        <div class="company-identity">
+          <span class="company-number"></span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state"></dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge"></span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated"></time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital"></dd>
+        </dl>
+      </article>
+    </li>
+  </template>
+</body>
+</html>

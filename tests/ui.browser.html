@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>FileSure | Step 9 integration checks</title>
+<style>
+  body { font: 15px/1.45 system-ui; color: #102f54; margin: 1rem; }
+  output { white-space: pre-wrap; display: block; }
+  iframe { display: block; border: 0; height: 900px; }
+</style>
+<h1>FileSure · Step 9 integration checks</h1>
+<output id="report">Running…</output>
+<iframe title="Company search under test" width="1366"></iframe>
+<script type="module">
+import { parseCSV, validateCompanies } from "../js/data.js";
+
+const frame = document.querySelector("iframe");
+const report = document.querySelector("#report");
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+let checks = 0;
+function assert(ok, label) {
+  if (!ok) throw new Error(label);
+}
+function check(ok, label) {
+  assert(ok, label);
+  checks++;
+  report.textContent += "\nPASS  " + label;
+}
+async function until(condition) {
+  for (let i = 0; i < 250; i++) {
+    if (condition()) return;
+    await wait(40);
+  }
+  throw new Error("Timed out waiting for " + condition);
+}
+
+async function run() {
+  const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  const get = s => doc.querySelector(s);
+  const list = s => [...doc.querySelectorAll(s)];
+  const click = s => get(s).click();
+  const ids = s => list(s + " .company-number").map(n => n.textContent).join();
+  const expected = rows => rows.map(r => r.company_number).join();
+  const marks = s => list(s+" mark").map(m => m.textContent).join("|");
+  const change = (s,v) => {
+    get(s).value = v;
+    get(s).dispatchEvent(new win.Event("change",{bubbles:true}));
+  };
+  const search = q => {
+    get("#company-search").value = q;
+    click("#submit-search");
+  };
+  const requests = () => win.performance.getEntriesByType("resource")
+    .filter(r => new URL(r.name).pathname.endsWith("/data/companies.csv")).length;
+  const pageIs = rows => ids("#company-rows") === expected(rows) && ids("#company-cards") === expected(rows);
+  await until(() => !get("#submit-search").disabled);
+  await doc.fonts.ready;
+  const bridge = doc.createElement("script");
+  bridge.type = "module";
+  bridge.textContent = 'import * as app from "./js/app.js"; window.testApp = app;';
+  doc.head.append(bridge);
+  await until(() => win.testApp);
+  const app = win.testApp;
+  const all = app.companies;
+  check(all.length === 600 && pageIs(all.slice(0,10)) && get("#result-count").textContent === "Showing 1–10 of 600 companies",
+    "First 10 original records in both templates");
+  check(get("#previous-page").disabled && get("#page-summary").textContent === "Page 1 of 60" &&
+    get("#page-numbers").textContent.includes("…"), "First page, ellipsis and 60 pages");
+  check(get("#company-rows .former-name").hidden && get("#company-cards .former-name").hidden &&
+    get("#company-rows tr:nth-child(4) .old-name").textContent === "Everline Foods Pvt Ltd",
+    "Only populated former names are shown");
+  for (const selector of ["#company-rows tr","#company-cards li"]) {
+    const record = list(selector)[5];
+    check(record.querySelector("time").dateTime === "1997-10-23" &&
+      record.querySelector("time").textContent === "23 Oct 1997" &&
+      record.querySelector(".paid-up-capital").textContent === "₹4,29,00,000",
+      "ISO date, readable date and INR in " + selector);
+  }
+
+  // Read the actual download target before the browser hands it to the OS.
+  // Prevent saving multiple files every time this automated suite runs.
+  let pending;
+  doc.addEventListener("click", e => {
+    const link = e.target.closest("a[download]");
+    if (!link) return;
+    e.preventDefault();
+    assert(link.download === "filesure-companies.csv", "download filename");
+    pending = win.fetch(link.href).then(response => response.text());
+  });
+  async function verifyExport(rows, label) {
+    pending = null;
+    click("#download-csv");
+    assert(pending,"missing download link");
+    const decoded = validateCompanies(parseCSV(await pending));
+    check(JSON.stringify(decoded) === JSON.stringify(rows), label + " · " + decoded.length + " ordered records");
+  }
+  await verifyExport(all,"All-page CSV");
+  click('[data-page="3"]');
+  check(pageIs(all.slice(20,30)) && get('[aria-current="page"]').dataset.page === "3" &&
+    doc.activeElement === get("#result-count"),"Numbered page and focus transfer");
+  click("#previous-page");
+  check(pageIs(all.slice(10,20)), "Previous");
+  click("#next-page");
+  check(pageIs(all.slice(20,30)), "Next");
+  click('[data-page="60"]');
+  check(pageIs(all.slice(590)) && get("#next-page").disabled &&
+    get("#result-count").textContent === "Showing 591–600 of 600 companies","Final page and disabled Next");
+  search("Bluepeek");
+  check(pageIs(app.matchingCompanies.slice(0,10)) && app.matchingCompanies.length === 25 &&
+    get("#previous-page").disabled,"New search goes to first page");
+  click("#next-page");
+  click("#next-page");
+  check(pageIs(app.matchingCompanies.slice(20)) && list("#company-rows tr").length === 5 &&
+    list("#company-cards mark").every(m => m.textContent === "Bluepeak") &&
+    list("#company-rows mark").length === 5 && get("#company-search").value === "Bluepeek",
+    "Final partial page and fuzzy marks on page 3");
+  await verifyExport(app.matchingCompanies,"Fuzzy search from page 3");
+  change("#status-filter","Active");
+  check(get("#previous-page").disabled && get("#company-search").value === "Bluepeek","Changing a filter resets the page");
+  await verifyExport(app.matchingCompanies,"Fuzzy and status CSV");
+  click("#reset-all");
+  change("#state-filter","Telangana");
+  change("#status-filter","Active");
+  click("#next-page");
+  const filtered = all.filter(c => c.state === "Telangana" && c.status === "Active");
+  check(filtered.length === 24 && pageIs(filtered.slice(10,20)) && get("#status-filter").value === "Active" &&
+    get("#state-filter").value === "Telangana","Both filters survive navigation");
+  await verifyExport(filtered,"Two filters on page 2");
+  click("#clear-filters");
+  for (const status of new Set(all.map(row => row.status))) {
+    change("#status-filter",status);
+    check(list(".status-badge").length > 0 && list(".status-badge").every(b =>
+      b.textContent === status && b.dataset.status === status), "Badge text and data attribute · " + status);
+  }
+  click("#reset-all");
+  search("Manthan Logistics Pvt Ltd");
+  check(new Set(list("#company-rows .company-number").map(x => x.textContent)).size === 6 &&
+    list("#company-rows .company-name").filter(x => x.textContent === "Manthan Logistics Private Limited").length === 5 &&
+    marks("#company-rows tr:first-child") === "Manthan|Logistics|Private|Limited", "Duplicate names stay separate and abbreviations expand");
+  search("Manthn Logistcs");
+  check(list("#company-rows tr").length === 7 && list("#company-rows mark").length === 14 &&
+    marks("#company-cards li:first-child") === "Manthan|Logistics" && get("#pagination").hidden,
+    "Two fuzzy highlights, no paging for seven matches");
+  search("Everlien Foods");
+  check(marks("#company-rows .old-name") === "Everline|Foods" && !marks(".company-name") &&
+    get("#company-cards .company-name").textContent === "Quillon Agro India Private Limited",
+    "Former match marks only the former title");
+  search("100685");
+  check(marks("#company-rows") === "100685" && marks("#company-cards") === "100685","Partial identifier mark only");
+  const copy = "#company-rows .copy-number";
+  // Deterministic clipboard stand-ins leave the tester's real clipboard untouched.
+  let written;
+  const fake = writeText => Object.defineProperty(win.navigator,"clipboard",{configurable:true,value:{writeText}});
+  fake(async value => { written=value; });
+  click(copy);
+  await wait(10);
+  check(written === "U16488TG1997PTC100685" && get(copy).textContent === "Copied" &&
+    get(copy).dataset.copyState === "success", "Copy includes the unmarked prefix and marked digits");
+  await wait(2100);
+  check(get(copy).textContent === "Copy" && !get("#copy-feedback").textContent,"Copy feedback resets after two seconds");
+  fake(async () => { throw Error("Permission denied"); });
+  click(copy);
+  await wait(10);
+  check(get(copy).dataset.copyState === "error" && get(".copy-help") &&
+    win.getSelection().toString() === written, "Denied clipboard selects the exact number and gives help");
+  search("Manthan");
+  let finish;
+  fake(() => new Promise(resolve => { finish = resolve; }));
+  click(copy);
+  click("#next-page");
+  finish();
+  await wait(10);
+  check(!get("#copy-feedback").textContent && get(copy).textContent === "Copy","Late clipboard response cannot update a different page");
+  fake(async v => { written = v; });
+  click("#company-cards .copy-number");
+  await wait(10);
+  check(written === app.matchingCompanies[10].company_number, "Delegation works on a replacement card");
+  delete win.navigator.clipboard;
+  search("XYZABC123");
+  check(!get("#empty-state").hidden && get("#results-content").hidden && get("#pagination").hidden &&
+    !get("#company-rows tr") && !get("#company-cards li") && get("#download-csv").disabled,"Zero results clear both layouts and disable export");
+  click("#reset-all");
+  check(pageIs(all.slice(0,10)) && !get("#download-csv").disabled && get("#empty-state").hidden,"Reset restores the table, cards and export");
+  await responsive(frame,doc,app,search,click,pageIs,marks);
+  check(requests() === 1 && frame.contentDocument === doc, "One CSV fetch for all actions and viewport changes");
+  await retryTest();
+  report.textContent += "\nDONE  " + checks + " checks passed";
+}
+
+async function responsive(frame,doc,app,search,click,pageIs,marks) {
+  const win = frame.contentWindow;
+  const visible = node => node.getClientRects().length > 0;
+  const get = s => doc.querySelector(s);
+  const list = s => [...doc.querySelectorAll(s)].filter(visible);
+  function noOverlap(elements, msg) {
+    const boxes = elements.map(e => e.getBoundingClientRect());
+    boxes.forEach((a,i) => boxes.slice(i+1).forEach(b => {
+      assert(Math.min(a.right,b.right)-Math.max(a.left,b.left) < 1 ||
+        Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top) < 1,msg);
+    }));
+  }
+  for (const width of [320,360,390,430,768,1024,1366,1440]) {
+    frame.width = width;
+    await wait(55);
+    const table = width >= 1024;
+    const columns = width < 768 ? 1 : 2;
+    const which = table ? "#company-rows tr" : ".company-card";
+    const test = (ok,label) => assert(ok,width+" px · "+label);
+    test(win.innerWidth === width, "frame width");
+    test(visible(get(".desktop-results")) === table && visible(get("#company-cards")) !== table, "layout visibility");
+    if (!table) test(win.getComputedStyle(get("#company-cards")).gridTemplateColumns.split(" ").length === columns,"column count");
+    test(visible(get("#page-numbers")) === (width >= 768) && visible(get("#page-summary")), "pagination mode");
+    const inspect = () => {
+      test(doc.documentElement.scrollWidth <= width, "horizontal overflow");
+      for (const node of list(".company-number,.company-name,.former-name,.paid-up-capital,.status-badge,button,dt,dd")) {
+        test(node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1, "clipped " + node.textContent);
+        if (!table && node.tagName === "BUTTON") test(node.offsetHeight >= 44 && node.offsetWidth >= 44,"small button "+node.textContent);
+      }
+      noOverlap(list(".result-actions button,#result-count"),width+" toolbar");
+      noOverlap(list("#pagination button,#page-summary"),width+" page controls");
+      noOverlap(list("#search-form select,.search-input-group,#submit-search"),width+" search controls");
+      noOverlap(list(which),width+" record overlap");
+      for (const item of list(which)) {
+        const fields = [...item.querySelectorAll(".company-name,.company-number,.former-name,.copy-number,dt,dd,td")].filter(visible);
+        noOverlap(fields,width+" field overlap");
+      }
+    };
+    for (let page = 1; page <= 60; page++) {
+      if (page > 1) click("#next-page");
+      const rows = app.companies.slice((page-1)*10,page*10);
+      test(pageIs(rows),"record order page "+page);
+      inspect();
+      if (page % 10 === 0) await wait(0);
+    }
+    search("Manthn Logistcs");
+    inspect();
+    test(marks(which+":first-child") === "Manthan|Logistics","fuzzy marks");
+    search("Everlien Foods");
+    inspect();
+    test(marks(which+":first-child") === "Everline|Foods","former marks");
+    search("100685");
+    inspect();
+    test(marks(which+":first-child") === "100685","identifier marks");
+    click("#reset-all");
+    check(true,width + " px · " + (table ? "table" : columns + " column cards") +
+      " · 60 pages, order, geometry, controls and highlights");
+  }
+}
+
+async function retryTest() {
+  // Use a separate fixture so its intentional failure and retry do not affect
+  // the one-request assertion for the actual app above.
+  const container = document.createElement("iframe");
+  container.title = "Retry test";
+  const html = await (await fetch("../index.html")).text();
+  container.srcdoc = html.replace("<head>", '<head><base href="../">').replace("./data/companies.csv","./data/test-missing.csv");
+  document.body.append(container);
+  await until(() => container.contentDocument?.querySelector("#error-state:not([hidden])"));
+  const d = container.contentDocument;
+  check(d.querySelector("#results-content").hidden && d.querySelector("#download-csv").disabled, "Load failure hides stale actions");
+  d.querySelector("main").dataset.csvUrl = "./data/companies.csv";
+  d.querySelector("#retry-load").click();
+  check(!d.querySelector("#loading-state").hidden && d.querySelector("#retry-load").disabled, "Loading feedback while retrying");
+  await until(() => d.querySelectorAll("#company-rows tr").length === 10);
+  check(d.querySelector("#state-filter").options.length === 11 && d.querySelector("#status-filter").options.length === 5 &&
+    !d.querySelector("#download-csv").disabled && d.querySelector("#error-state").hidden, "Retry renders once and restores unique options");
+  container.remove();
+}
+frame.addEventListener("load", () => run().catch(e => {
+  report.textContent += "\nFAIL  " + e.message + "\n" + e.stack;
+}), {once:true});
+frame.src = "../index.html";
+</script>
+</html>

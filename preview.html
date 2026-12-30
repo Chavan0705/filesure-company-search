@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Responsive preview | FileSure</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  
+  <style>
+    #preview-states {
+      display: grid;
+      gap: var(--space-4);
+      margin-top: var(--space-10);
+      border-top: 1px solid var(--line);
+      padding-top: var(--space-6);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to company search</a>
+
+  <header class="site-header">
+    <a class="brand" href="./">FileSure</a>
+    <span class="sample-label">Sample data · Preview</span>
+  </header>
+
+  <main id="main-content">
+    <h1>Company search</h1>
+
+    <form id="search-form" role="search" aria-label="Find companies">
+      <div class="search-field">
+        <label for="company-search">Company name, former name or company number</label>
+        <div class="search-input-group">
+          <input type="search" id="company-search" name="q"
+                 value="Manthan" placeholder="Search companies" autocomplete="off" spellcheck="false">
+          <button type="button" id="clear-search" aria-label="Clear search">Clear</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <label for="state-filter">State</label>
+        <select id="state-filter" name="state">
+          <option value="">All states</option><option>Delhi</option><option>Gujarat</option><option>Karnataka</option><option>Kerala</option><option>Maharashtra</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option>
+        </select>
+
+        <label for="status-filter">Status</label>
+        <select id="status-filter" name="status">
+          <option value="">All statuses</option><option>Active</option><option>Amalgamated</option><option>Strike Off</option><option>Under Liquidation</option>
+        </select>
+      </div>
+
+      
+      <button type="button" id="submit-search">Search</button>
+    </form>
+
+    <section id="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Search results</h2>
+      <div class="results-toolbar">
+        <output id="result-count" form="search-form" aria-live="polite">Showing 1–10 of 33 companies</output>
+        <button type="reset" form="search-form" id="reset-all">Reset all</button>
+      </div>
+
+      <div id="results-content">
+        <table class="desktop-results" aria-labelledby="results-heading">
+          <thead>
+            <tr>
+              <th scope="col">Company and number</th>
+              <th scope="col">State</th>
+              <th scope="col">Status</th>
+              <th scope="col">Incorporated</th>
+              <th scope="col">Paid-up capital (INR)</th>
+            </tr>
+          </thead>
+          <tbody id="company-rows">
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Logistics Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U16488TG1997PTC100685</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name">Formerly <span class="old-name">Harbourly Electricals Private Limited</span></small>
+      </th>
+      <td class="company-state">Telangana</td>
+      <td><span class="status-badge" data-status="Active">Active</span></td>
+      <td><time class="incorporated" datetime="1997-10-23">23 Oct 1997</time></td>
+      <td class="paid-up-capital">₹4,29,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Logistics Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U98736TG2000PTC157129</span>
+          <button type="button" class="copy-number" data-copy-state="success" aria-label="Company number copied">Copied</button>
+        </div>
+        <small class="former-name">Formerly <span class="old-name">Harbourly Trading Pvt Ltd</span></small>
+      </th>
+      <td class="company-state">Telangana</td>
+      <td><span class="status-badge" data-status="Active">Active</span></td>
+      <td><time class="incorporated" datetime="2000-12-05">5 Dec 2000</time></td>
+      <td class="paid-up-capital">₹3,28,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Logistics Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U36240MH2012PTC125756</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">Maharashtra</td>
+      <td><span class="status-badge" data-status="Amalgamated">Amalgamated</span></td>
+      <td><time class="incorporated" datetime="2012-01-07">7 Jan 2012</time></td>
+      <td class="paid-up-capital">₹1,29,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Trading Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U45539WB2009PTC110138</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">West Bengal</td>
+      <td><span class="status-badge" data-status="Strike Off">Strike Off</span></td>
+      <td><time class="incorporated" datetime="2009-09-05">5 Sep 2009</time></td>
+      <td class="paid-up-capital">₹4,44,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Steels India Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U87474KA2021PLC101918</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">Karnataka</td>
+      <td><span class="status-badge" data-status="Under Liquidation">Under Liquidation</span></td>
+      <td><time class="incorporated" datetime="2021-12-24">24 Dec 2021</time></td>
+      <td class="paid-up-capital">₹3,37,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name">Everline Healthcare Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U42594TN2009PTC114933</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name">Formerly <span class="old-name"><mark>Manthan</mark> Steels Pvt Ltd</span></small>
+      </th>
+      <td class="company-state">Tamil Nadu</td>
+      <td><span class="status-badge" data-status="Amalgamated">Amalgamated</span></td>
+      <td><time class="incorporated" datetime="2009-03-25">25 Mar 2009</time></td>
+      <td class="paid-up-capital">₹4,81,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Logistics Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U41667KA1994PTC104110</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">Karnataka</td>
+      <td><span class="status-badge" data-status="Active">Active</span></td>
+      <td><time class="incorporated" datetime="1994-04-25">25 Apr 1994</time></td>
+      <td class="paid-up-capital">₹6,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Agro Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U98838TN2007PTC117673</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">Tamil Nadu</td>
+      <td><span class="status-badge" data-status="Amalgamated">Amalgamated</span></td>
+      <td><time class="incorporated" datetime="2007-02-06">6 Feb 2007</time></td>
+      <td class="paid-up-capital">₹1,44,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Software India Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U26690KA2015PTC119043</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">Karnataka</td>
+      <td><span class="status-badge" data-status="Active">Active</span></td>
+      <td><time class="incorporated" datetime="2015-06-21">21 Jun 2015</time></td>
+      <td class="paid-up-capital">₹2,63,00,000</td>
+    </tr>
+<tr>
+      <th scope="row">
+        <span class="company-name"><mark>Manthan</mark> Textiles India Private Limited</span>
+        <div class="company-identity">
+          <span class="company-number">U56060KL2000PTC130277</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <small class="former-name" hidden>Formerly <span class="old-name"></span></small>
+      </th>
+      <td class="company-state">Kerala</td>
+      <td><span class="status-badge" data-status="Amalgamated">Amalgamated</span></td>
+      <td><time class="incorporated" datetime="2000-01-02">2 Jan 2000</time></td>
+      <td class="paid-up-capital">₹2,11,00,000</td>
+    </tr>
+</tbody>
+        </table>
+
+        <ul id="company-cards" class="mobile-results" aria-label="Companies">
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Logistics Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U16488TG1997PTC100685</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name">Formerly <span class="old-name">Harbourly Electricals Private Limited</span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Telangana</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Active">Active</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="1997-10-23">23 Oct 1997</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹4,29,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Logistics Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U98736TG2000PTC157129</span>
+          <button type="button" class="copy-number" data-copy-state="success" aria-label="Company number copied">Copied</button>
+        </div>
+        <p class="former-name">Formerly <span class="old-name">Harbourly Trading Pvt Ltd</span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Telangana</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Active">Active</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2000-12-05">5 Dec 2000</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹3,28,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Logistics Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U36240MH2012PTC125756</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Maharashtra</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Amalgamated">Amalgamated</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2012-01-07">7 Jan 2012</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹1,29,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Trading Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U45539WB2009PTC110138</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">West Bengal</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Strike Off">Strike Off</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2009-09-05">5 Sep 2009</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹4,44,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Steels India Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U87474KA2021PLC101918</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Karnataka</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Under Liquidation">Under Liquidation</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2021-12-24">24 Dec 2021</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹3,37,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name">Everline Healthcare Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U42594TN2009PTC114933</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name">Formerly <span class="old-name"><mark>Manthan</mark> Steels Pvt Ltd</span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Tamil Nadu</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Amalgamated">Amalgamated</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2009-03-25">25 Mar 2009</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹4,81,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Logistics Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U41667KA1994PTC104110</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Karnataka</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Active">Active</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="1994-04-25">25 Apr 1994</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹6,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Agro Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U98838TN2007PTC117673</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Tamil Nadu</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Amalgamated">Amalgamated</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2007-02-06">6 Feb 2007</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹1,44,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Software India Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U26690KA2015PTC119043</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Karnataka</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Active">Active</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2015-06-21">21 Jun 2015</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹2,63,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+    <li class="company-card">
+      <article>
+        <h3 class="company-name"><mark>Manthan</mark> Textiles India Private Limited</h3>
+        <div class="company-identity">
+          <span class="company-number">U56060KL2000PTC130277</span>
+          <button type="button" class="copy-number" aria-label="Copy company number">Copy</button>
+        </div>
+        <p class="former-name" hidden>Formerly <span class="old-name"></span></p>
+        <dl>
+          <dt>State</dt>
+          <dd class="company-state">Kerala</dd>
+          <dt>Status</dt>
+          <dd><span class="status-badge" data-status="Amalgamated">Amalgamated</span></dd>
+          <dt>Incorporated</dt>
+          <dd><time class="incorporated" datetime="2000-01-02">2 Jan 2000</time></dd>
+          <dt>Paid-up capital (INR)</dt>
+          <dd class="paid-up-capital">₹2,11,00,000</dd>
+        </dl>
+      </article>
+    </li>
+  
+        </ul>
+      </div>
+
+      <nav id="pagination" aria-label="Results pages">
+        <button type="button" id="previous-page" disabled>Previous</button>
+        <span id="page-numbers"><button type="button" aria-current="page">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button></span>
+        <span id="page-summary">Page 1 of 4</span>
+        <button type="button" id="next-page">Next</button>
+      </nav>
+
+      <p id="copy-feedback" role="status"></p>
+    </section>
+
+    <section id="preview-states" aria-label="Design examples">
+      <h2>Preview only · Feedback states</h2>
+      <p>These are static examples. Search, filters, copy and page changes are not connected.</p>
+      <p id="loading-state" role="status">Loading companies…</p>
+
+      <div id="error-state" role="alert">
+        <p>Could not load company records. Check your connection and try again.</p>
+        <button type="button" id="retry-load">Retry</button>
+      </div>
+
+      <section id="empty-state" aria-labelledby="empty-heading">
+        <h3 id="empty-heading">No matching companies</h3>
+        <p id="empty-message">Check the spelling, try a shorter name or use a company number.</p>
+        <button type="button" id="clear-filters">Clear filters</button>
+        <button type="reset" form="search-form">Reset search and filters</button>
+      </section>
+
+
+      <p>Copy failure example
+        <button type="button" class="copy-number" data-copy-state="error">Copy failed</button>
+        Select the number and copy it manually.
+      </p>
+      <a href="#main-content">Back to search</a>
+    </section>
+  </main>
+</body>
+</html>
